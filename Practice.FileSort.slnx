@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="Practice.FileSort.Tests/Practice.FileSort.Tests.csproj" />
+  </Folder>
+  <Project Path="Practice.FileSort.Console/Practice.FileSort.Console.csproj" />
+  <Project Path="Practice.FileSort/Practice.FileSort.csproj" />
+</Solution>
