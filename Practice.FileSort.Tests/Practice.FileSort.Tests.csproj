@@ -11,4 +11,8 @@
     <PackageReference Include="TUnit" Version="1.20.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Practice.FileSort\Practice.FileSort.csproj" />
+  </ItemGroup>
+
 </Project>
