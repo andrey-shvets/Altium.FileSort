@@ -5,15 +5,28 @@ using System.Text;
 public class TestFileGenerator
 {
     private Random Random { get; } = new();
+    private TestFileGenerationConfiguration Configuration { get; }
 
-    public void Generate(string outputPath, double targetSizeMb)
+    public TestFileGenerator() : this(new TestFileGenerationConfiguration())
     {
-        ValidateInput(outputPath, targetSizeMb);
+    }
 
-        if (targetSizeMb > 5)
-            throw new NotImplementedException("Yeah, no! Not yet!");
+    public TestFileGenerator(TestFileGenerationConfiguration configuration)
+    {
+        Configuration = configuration;
+    }
 
-        var targetSizeBytes = (long)(targetSizeMb * 1024 * 1024);
+    public void Generate(string outputPath, float targetFileSizeMb)
+    {
+        Generate(outputPath, FileSize.FromMegabytes(targetFileSizeMb));
+    }
+
+    public void Generate(string outputPath, FileSize targetFileSize)
+    {
+        ValidateInput(outputPath, targetFileSize);
+        EnsureDirectoryExists(outputPath);
+
+        var targetSizeBytes = (long)targetFileSize.Bytes;
         var currentSizeBytes = 0L;
 
         using var fileStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.None, 65536);
@@ -21,22 +34,73 @@ public class TestFileGenerator
 
         while (currentSizeBytes < targetSizeBytes)
         {
-            var number = Random.Next(1, int.MaxValue);
-            var text = GenerateRandomString();
-            var line = $"{number}. {text}";
-
+            var line = GenerateRandomLine();
             writer.WriteLine(line);
             currentSizeBytes += Encoding.UTF8.GetByteCount(line) + Environment.NewLine.Length;
         }
     }
 
-    private void ValidateInput(string outputPath, double targetSizeMb)
+    private void ValidateInput(string outputPath, FileSize targetFileSize)
+    {
+        ValidateOutputPath(outputPath);
+
+        if (targetFileSize.Bytes <= 0)
+            throw new ArgumentException("Target size must be positive", nameof(targetFileSize));
+
+        if (targetFileSize > Configuration.MaxAllowedFileSize)
+            throw new ArgumentOutOfRangeException(nameof(targetFileSize), $"Target size {targetFileSize} exceeds maximum allowed size {Configuration.MaxAllowedFileSize}");
+    }
+
+    private void ValidateOutputPath(string outputPath)
     {
         if (string.IsNullOrWhiteSpace(outputPath))
             throw new ArgumentException("Output path cannot be null or empty", nameof(outputPath));
 
-        if (targetSizeMb <= 0)
-            throw new ArgumentException("Target size must be positive", nameof(targetSizeMb));
+        if (outputPath.Any(c => Path.GetInvalidPathChars().Contains(c)))
+            throw new ArgumentException("Output path contains invalid characters", nameof(outputPath));
+
+        var directory = Path.GetDirectoryName(outputPath);
+
+        ValidateFile(outputPath);
+        ValidateDirectory(directory);
+    }
+
+    private void ValidateFile(string path)
+    {
+        if (!File.Exists(path))
+            return;
+
+        var fileInfo = new FileInfo(path);
+
+        if (fileInfo.IsReadOnly)
+            throw new UnauthorizedAccessException($"Cannot overwrite read-only file: {path}");
+    }
+
+    private void ValidateDirectory(string? directory)
+    {
+        // There is an edge case where the folder doesn't exist, but the base folder has no requred permissions. I decided to ignore it.
+        if (!Directory.Exists(directory))
+            return;
+
+        var dirInfo = new DirectoryInfo(directory);
+
+        if ((dirInfo.Attributes & FileAttributes.ReadOnly) == FileAttributes.ReadOnly)
+            throw new UnauthorizedAccessException($"No write permission for directory: {directory}");
+    }
+
+    private void EnsureDirectoryExists(string filePath)
+    {
+        var directory = Path.GetDirectoryName(filePath);
+
+        if (!string.IsNullOrEmpty(directory))
+            Directory.CreateDirectory(directory);
+    }
+
+    private string GenerateRandomLine()
+    {
+        var number = Random.Next(1, int.MaxValue);
+        var text = GenerateRandomString();
+        return $"{number}. {text}";
     }
 
     private string GenerateRandomString()
@@ -46,7 +110,10 @@ public class TestFileGenerator
 
         for (var i = 0; i < length; i++)
         {
-            var character = (char)Random.Next(32, 127);
+            var character = (char)Random.Next(0, 2) == 0
+                ? (char)Random.Next('A', 'Z' + 1)
+                : (char)Random.Next('a', 'z' + 1);
+
             stringBuilder.Append(character);
         }
 

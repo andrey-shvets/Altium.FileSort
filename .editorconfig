@@ -312,6 +312,9 @@ dotnet_diagnostic.sa1503.severity = none
 # SA1124: Do not use regions
 dotnet_diagnostic.sa1124.severity = none
 
+# SA1602: Enumeration items should be documented
+dotnet_diagnostic.SA1602.severity = none
+
 # SA1633: File should have header
 dotnet_diagnostic.sa1633.severity = none
 

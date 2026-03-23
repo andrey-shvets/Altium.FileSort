@@ -1,23 +1,20 @@
-﻿using Practice.FileSort.FileGenerator;
-using static Practice.FileSort.Tests.Tools.CustomAssertions;
+﻿using static Practice.FileSort.Tests.Tools.CustomAssertions;
 
 namespace Practice.FileSort.Tests.FileGenerator;
 
-public class TestFileGeneratorTests
+public class TestFileGeneratorTests : TestFileGeneratorBase
 {
-    private TestFileGenerator Generator { get; } = new();
-
     [Test]
-    public async Task Generate_CreatesFileWithCorrectSizeAndFormat()
+    public async Task Generate_CreatesFileWithCorrectSizeAndDataFormat()
     {
-        var outputPath = Path.Combine(Path.GetTempPath(), $"test_{Guid.NewGuid()}.txt");
-        var targetSizeMb = 0.5;
+        var outputPath = GenerateTestFilePath();
+        var targetSize = FileSize.FromMegabytes(0.5f);
 
-        Generator.Generate(outputPath, targetSizeMb);
+        Generator.Generate(outputPath, targetSize);
 
         await Assert.That(File.Exists(outputPath)).IsTrue();
-        await AssertFileSizeIsCorrect(outputPath, targetSizeMb);
 
+        await AssertFileSizeIsCorrect(outputPath, targetSize);
         await AssertAllLinesMatchFormat(outputPath);
     }
 }

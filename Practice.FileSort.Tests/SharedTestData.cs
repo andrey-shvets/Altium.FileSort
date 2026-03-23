@@ -4,7 +4,7 @@ namespace Practice.FileSort.Tests;
 
 public static class SharedTestData
 {
-    public static string BaseTestFolder { get; set; } = string.Empty;
-    public static Regex LineFormatRegex { get; } = new(@"^(\d+)\. (.{1,MaxLineLength})$", RegexOptions.Compiled);
     public const int MaxLineLength = 128;
+    public static string BaseTestFolder { get; set; } = string.Empty;
+    public static Regex LineFormatRegex { get; } = new(@$"^(\d+)\. (.{{1,{MaxLineLength}}})$", RegexOptions.Compiled);
 }
