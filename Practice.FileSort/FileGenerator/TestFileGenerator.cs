@@ -1,19 +1,24 @@
 ﻿namespace Practice.FileSort.FileGenerator;
 
+using System.Diagnostics;
 using System.Text;
+using Practice.FileSort.Logging;
+using Microsoft.Extensions.Logging;
 
 public class TestFileGenerator
 {
     private Random Random { get; } = new();
     private TestFileGenerationConfiguration Configuration { get; }
+    private ILogger<TestFileGenerator> Logger { get; }
 
     public TestFileGenerator() : this(new TestFileGenerationConfiguration())
     {
     }
 
-    public TestFileGenerator(TestFileGenerationConfiguration configuration)
+    public TestFileGenerator(TestFileGenerationConfiguration configuration, ILogger<TestFileGenerator>? logger = null)
     {
         Configuration = configuration;
+        Logger = logger ?? LoggerCreator.CreateNone<TestFileGenerator>();
     }
 
     public void Generate(string outputPath, float targetFileSizeMb)
@@ -29,6 +34,8 @@ public class TestFileGenerator
         var targetSizeBytes = (long)targetFileSize.Bytes;
         var currentSizeBytes = 0L;
 
+        var startTimestamp = Stopwatch.GetTimestamp();
+
         using var fileStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.None, 65536);
         using var writer = new StreamWriter(fileStream, Encoding.UTF8, 65536);
 
@@ -38,6 +45,21 @@ public class TestFileGenerator
             writer.WriteLine(line);
             currentSizeBytes += Encoding.UTF8.GetByteCount(line) + Environment.NewLine.Length;
         }
+
+        var generationTime = Stopwatch.GetElapsedTime(startTimestamp);
+        Logger.LogInformation("File generation completed in {ElapsedTime}. File: {FilePath}, Size: {FileSize}",
+            FormatElapsedTime(generationTime), outputPath, targetFileSize);
+    }
+
+    private string FormatElapsedTime(TimeSpan elapsed)
+    {
+        if (elapsed.TotalHours >= 1)
+            return elapsed.ToString(@"hh\:mm\:ss");
+
+        if (elapsed.TotalMinutes >= 1)
+            return elapsed.ToString(@"mm\:ss");
+
+        return elapsed.ToString(@"ss\.fff");
     }
 
     private void ValidateInput(string outputPath, FileSize targetFileSize)
