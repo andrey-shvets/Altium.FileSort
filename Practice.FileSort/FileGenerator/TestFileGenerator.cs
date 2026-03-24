@@ -1,14 +1,13 @@
 ﻿namespace Practice.FileSort.FileGenerator;
 
 using System.Diagnostics;
-using System.Text;
+using Practice.FileSort.Abstractions;
 using Practice.FileSort.FileGenerator.Generators;
 using Practice.FileSort.Logging;
 using Microsoft.Extensions.Logging;
 
 public class TestFileGenerator
 {
-    private Random Random { get; } = new();
     private TestFileGenerationConfiguration Configuration { get; }
     private IFileWriter FileWriter { get; }
     private ILogger<TestFileGenerator> Logger { get; }
@@ -24,7 +23,7 @@ public class TestFileGenerator
         Logger = logger ?? LoggerCreator.CreateNone<TestFileGenerator>();
     }
 
-    public void Generate(string outputPath, float targetFileSizeMb)
+    public void Generate(string outputPath, double targetFileSizeMb)
     {
         Generate(outputPath, FileSize.FromMegabytes(targetFileSizeMb));
     }
@@ -57,12 +56,8 @@ public class TestFileGenerator
     private void ValidateInput(string outputPath, FileSize targetFileSize)
     {
         ValidateOutputPath(outputPath);
-
-        if (targetFileSize.Bytes <= 0)
-            throw new ArgumentException("Target size must be positive", nameof(targetFileSize));
-
-        if (targetFileSize > Configuration.MaxAllowedFileSize)
-            throw new ArgumentOutOfRangeException(nameof(targetFileSize), $"Target size {targetFileSize} exceeds maximum allowed size {Configuration.MaxAllowedFileSize}");
+        ValidateFileSize(targetFileSize);
+        ValidateAvailableDiskSpace(outputPath, targetFileSize);
     }
 
     private void ValidateOutputPath(string outputPath)
@@ -77,6 +72,40 @@ public class TestFileGenerator
 
         ValidateFile(outputPath);
         ValidateDirectory(directory);
+    }
+
+    private void ValidateFileSize(FileSize targetFileSize)
+    {
+        if (targetFileSize.Bytes < 1)
+            throw new ArgumentOutOfRangeException("Size must be at least 1 byte", nameof(targetFileSize));
+
+        if (targetFileSize > Configuration.MaxAllowedFileSize)
+            throw new ArgumentOutOfRangeException(nameof(targetFileSize), $"Target size {targetFileSize} exceeds maximum allowed size {Configuration.MaxAllowedFileSize}");
+    }
+
+    private void ValidateAvailableDiskSpace(string outputPath, FileSize targetFileSize)
+    {
+        var root = Path.GetPathRoot(Path.GetFullPath(outputPath));
+
+        if (string.IsNullOrEmpty(root))
+            return;
+
+        var drive = new DriveInfo(root);
+
+        if (!drive.IsReady)
+            throw new IOException($"Drive {root} is not ready");
+
+        var availableBytes = drive.AvailableFreeSpace;
+        var thresholdBytes = availableBytes * Configuration.MaxAllowedDiskConsumptionPercent / 100;
+
+        if (targetFileSize.Bytes >= thresholdBytes)
+        {
+            var availableGb = FileSize.ConvertFromBytes(availableBytes, FileSizeUnit.GB);
+
+            throw new IOException(
+                $"Target file size ({targetFileSize}) exceeds {Configuration.MaxAllowedDiskConsumptionPercent}% of available disk space " +
+                $"({availableGb:F2} GB). Operation aborted to prevent disk exhaustion.");
+        }
     }
 
     private void ValidateFile(string path)
@@ -108,29 +137,5 @@ public class TestFileGenerator
 
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);
-    }
-
-    private string GenerateRandomLine()
-    {
-        var number = Random.Next(1, int.MaxValue);
-        var text = GenerateRandomString();
-        return $"{number}. {text}";
-    }
-
-    private string GenerateRandomString()
-    {
-        var length = Random.Next(1, 129);
-        var stringBuilder = new StringBuilder(length);
-
-        for (var i = 0; i < length; i++)
-        {
-            var character = (char)Random.Next(0, 2) == 0
-                ? (char)Random.Next('A', 'Z' + 1)
-                : (char)Random.Next('a', 'z' + 1);
-
-            stringBuilder.Append(character);
-        }
-
-        return stringBuilder.ToString();
     }
 }

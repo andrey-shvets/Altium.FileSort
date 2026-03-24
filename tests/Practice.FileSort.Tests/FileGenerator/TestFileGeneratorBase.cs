@@ -1,11 +1,13 @@
-﻿using Practice.FileSort.FileGenerator;
+﻿using Practice.FileSort.Abstractions;
+using Practice.FileSort.FileGenerator;
+using Practice.FileSort.Tests.Abstractions;
 
 namespace Practice.FileSort.Tests.FileGenerator
 {
     public class TestFileGeneratorBase
     {
         protected static string TestFolder { get; } = Path.Combine(SharedTestData.BaseTestFolder, "FileGeneratorTests");
-        protected TestFileGenerationConfiguration Configuration { get; private set; } = new();
+        protected TestFileGenerationConfiguration Configuration { get; private set; } = new() { MaxAllowedFileSize = 1.Mb() };
         protected TestFileGenerator Generator { get; private set; } = null!;
 
         [Before(Test)]

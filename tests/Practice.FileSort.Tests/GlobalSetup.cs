@@ -1,4 +1,4 @@
-﻿using static Practice.FileSort.Tests.SharedTestData;
+﻿using static Practice.FileSort.Tests.Abstractions.SharedTestData;
 
 [assembly: Retry(3)]
 [assembly: System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]

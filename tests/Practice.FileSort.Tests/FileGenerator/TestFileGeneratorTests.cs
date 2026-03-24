@@ -1,4 +1,5 @@
-﻿using static Practice.FileSort.Tests.Tools.CustomAssertions;
+﻿using Practice.FileSort.Abstractions;
+using static Practice.FileSort.Tests.Tools.CustomAssertions;
 
 namespace Practice.FileSort.Tests.FileGenerator;
 
@@ -8,7 +9,7 @@ public class TestFileGeneratorTests : TestFileGeneratorBase
     public async Task Generate_CreatesFileWithCorrectSizeAndDataFormat()
     {
         var outputPath = GenerateTestFilePath();
-        var targetSize = FileSize.FromMegabytes(0.5f);
+        var targetSize = FileSize.FromMegabytes(0.5);
 
         Generator.Generate(outputPath, targetSize);
 

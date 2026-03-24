@@ -1,4 +1,8 @@
-﻿namespace Practice.FileSort.Tests.FileGenerator;
+﻿using Practice.FileSort.Abstractions;
+using Practice.FileSort.FileGenerator;
+using Practice.FileSort.Tests.Abstractions;
+
+namespace Practice.FileSort.Tests.FileGenerator;
 
 public class TestFileGeneratorValidationTests : TestFileGeneratorBase
 {
@@ -8,7 +12,7 @@ public class TestFileGeneratorValidationTests : TestFileGeneratorBase
     [Arguments("   ")]
     public async Task Generate_NoOutputPath_ThrowsArgumentException(string? outputPath)
     {
-        await Assert.That(() => Generator.Generate(outputPath, 1.0f))
+        await Assert.That(() => Generator.Generate(outputPath, 1.0))
             .Throws<ArgumentException>();
     }
 
@@ -16,22 +20,62 @@ public class TestFileGeneratorValidationTests : TestFileGeneratorBase
     [Arguments(0)]
     [Arguments(-1)]
     [Arguments(-10.5)]
-    public async Task Generate_InvalidTargetSize_ThrowsArgumentException(float targetSizeMb)
+    public async Task Generate_NonPositiveTargetFileSize_ThrowsArgumentOutOfRangeException(double targetSizeMb)
     {
         var outputPath = GenerateTestFilePath();
 
         await Assert.That(() => Generator.Generate(outputPath, targetSizeMb))
-            .Throws<ArgumentException>();
+            .Throws<ArgumentOutOfRangeException>();
+    }
+
+    [Test]
+    [Arguments(0.999, FileSizeUnit.Bytes)]
+    [Arguments(0.999 / 1024, FileSizeUnit.KB)]
+    [Arguments(0.999 / (1024 * 1024), FileSizeUnit.MB)]
+    [Arguments(0.999 / (1024 * 1024 * 1024), FileSizeUnit.GB)]
+    public async Task Generate_TargetSizeSmallerThanOneByte_ThrowsArgumentOutOfRangeException(double value, FileSizeUnit unit)
+    {
+        var outputPath = GenerateTestFilePath();
+
+        await Assert.That(() => Generator.Generate(outputPath, new FileSize(value, unit)))
+            .Throws<ArgumentOutOfRangeException>();
     }
 
     [Test]
     public async Task Generate_TargetSizeExceedsMaxAllowed_ThrowsArgumentOutOfRangeException()
     {
         var outputPath = GenerateTestFilePath();
-        var exceedsMax = Configuration.MaxAllowedFileSize.Megabytes + 0.1f;
+        var exceedsMax = Configuration.MaxAllowedFileSize.Megabytes + 0.1;
 
         await Assert.That(() => Generator.Generate(outputPath, exceedsMax))
             .Throws<ArgumentOutOfRangeException>();
+    }
+
+    [Test]
+    public async Task Generate_TargetSizeExceedsConfiguredDiskUsagePercent_ThrowsIOException()
+    {
+        var outputPath = GenerateTestFilePath();
+
+        var configuration = new TestFileGenerationConfiguration
+        {
+            MaxAllowedDiskConsumptionPercent = 0.01
+        };
+
+        var generator = new TestFileGenerator(configuration);
+
+        var root = Path.GetPathRoot(Path.GetFullPath(outputPath))!;
+        var drive = new DriveInfo(root);
+        var availableBytes = drive.AvailableFreeSpace;
+
+        Skip.Unless(drive.IsReady, "Drive is not ready for testing.");
+        Skip.Unless(availableBytes > 100 * 1024 * 1024, "Not enough disk space for a reliable test.");
+
+        var allowedPrecent = configuration.MaxAllowedDiskConsumptionPercent * 0.01;
+        var targetBytes = availableBytes * allowedPrecent + 1024; // 0.01% + 1024 bytes
+        var targetFileSize = targetBytes.Bytes().Megabytes;
+
+        await Assert.That(() => generator.Generate(outputPath, targetFileSize))
+            .Throws<IOException>();
     }
 
     [Test]
@@ -39,7 +83,7 @@ public class TestFileGeneratorValidationTests : TestFileGeneratorBase
     {
         var invalidPath = Path.Combine(SharedTestData.BaseTestFolder, "test<>|?.txt");
 
-        await Assert.That(() => Generator.Generate(invalidPath, 1.0f))
+        await Assert.That(() => Generator.Generate(invalidPath, 1.0))
             .Throws<ArgumentException>();
     }
 
@@ -58,7 +102,7 @@ public class TestFileGeneratorValidationTests : TestFileGeneratorBase
 
         try
         {
-            await Assert.That(() => Generator.Generate(outputPath, 1.0f))
+            await Assert.That(() => Generator.Generate(outputPath, 1.0))
                 .Throws<UnauthorizedAccessException>()
                 .Because("Cannot overwrite read-only file");
         }
@@ -83,7 +127,7 @@ public class TestFileGeneratorValidationTests : TestFileGeneratorBase
 
         try
         {
-            await Assert.That(() => Generator.Generate(outputPath, 1.0f))
+            await Assert.That(() => Generator.Generate(outputPath, 1.0))
                 .Throws<UnauthorizedAccessException>()
                 .Because("No write permission for directory");
         }
