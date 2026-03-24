@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Practice.FileSort\Practice.FileSort.csproj" />
+    <ProjectReference Include="..\..\Practice.FileSort\Practice.FileSort.csproj" />
   </ItemGroup>
 
 </Project>
