@@ -2,6 +2,7 @@
 
 using System.Diagnostics;
 using System.Text;
+using Practice.FileSort.FileGenerator.Generators;
 using Practice.FileSort.Logging;
 using Microsoft.Extensions.Logging;
 
@@ -9,15 +10,17 @@ public class TestFileGenerator
 {
     private Random Random { get; } = new();
     private TestFileGenerationConfiguration Configuration { get; }
+    private IFileWriter FileWriter { get; }
     private ILogger<TestFileGenerator> Logger { get; }
 
     public TestFileGenerator() : this(new TestFileGenerationConfiguration())
     {
     }
 
-    public TestFileGenerator(TestFileGenerationConfiguration configuration, ILogger<TestFileGenerator>? logger = null)
+    public TestFileGenerator(TestFileGenerationConfiguration configuration, IFileWriter? fileWriter = null, ILogger<TestFileGenerator>? logger = null)
     {
         Configuration = configuration;
+        FileWriter = fileWriter ?? new StreamFileWriter(new RandomLineGenerator());
         Logger = logger ?? LoggerCreator.CreateNone<TestFileGenerator>();
     }
 
@@ -31,20 +34,9 @@ public class TestFileGenerator
         ValidateInput(outputPath, targetFileSize);
         EnsureDirectoryExists(outputPath);
 
-        var targetSizeBytes = (long)targetFileSize.Bytes;
-        var currentSizeBytes = 0L;
-
         var startTimestamp = Stopwatch.GetTimestamp();
 
-        using var fileStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.None, 65536);
-        using var writer = new StreamWriter(fileStream, Encoding.UTF8, 65536);
-
-        while (currentSizeBytes < targetSizeBytes)
-        {
-            var line = GenerateRandomLine();
-            writer.WriteLine(line);
-            currentSizeBytes += Encoding.UTF8.GetByteCount(line) + Environment.NewLine.Length;
-        }
+        FileWriter.WriteFile(outputPath, targetFileSize);
 
         var generationTime = Stopwatch.GetElapsedTime(startTimestamp);
         Logger.LogInformation("File generation completed in {ElapsedTime}. File: {FilePath}, Size: {FileSize}",
