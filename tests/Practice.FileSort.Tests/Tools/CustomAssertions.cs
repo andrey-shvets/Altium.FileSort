@@ -1,5 +1,5 @@
 ﻿using Practice.FileSort.Abstractions;
-using static Practice.FileSort.Tests.Abstractions.SharedTestData;
+using static Practice.FileSort.Tests.SharedTestData;
 
 namespace Practice.FileSort.Tests.Tools;
 

@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace Practice.FileSort.FileGenerator.Generators;
+namespace Practice.FileSort.FileGenerator.Generators.LineGenerators;
 
 public class RandomLineGenerator : ILineGenerator
 {
@@ -11,6 +11,12 @@ public class RandomLineGenerator : ILineGenerator
         var number = Random.Next(1, 10000);
         var text = GenerateRandomString();
         return $"{number}. {text}";
+    }
+
+    public int GenerateLine(Span<byte> buffer)
+    {
+        var line = GenerateLine();
+        return Encoding.UTF8.GetBytes(line, buffer);
     }
 
     private string GenerateRandomString()

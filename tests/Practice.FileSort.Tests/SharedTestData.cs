@@ -1,6 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 
-namespace Practice.FileSort.Tests.Abstractions;
+namespace Practice.FileSort.Tests;
 
 public static class SharedTestData
 {

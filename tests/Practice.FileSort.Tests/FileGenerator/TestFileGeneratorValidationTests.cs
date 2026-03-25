@@ -1,11 +1,20 @@
 ﻿using Practice.FileSort.Abstractions;
 using Practice.FileSort.FileGenerator;
-using Practice.FileSort.Tests.Abstractions;
 
 namespace Practice.FileSort.Tests.FileGenerator;
 
 public class TestFileGeneratorValidationTests : TestFileGeneratorBase
 {
+    protected TestFileGenerator Generator { get; private set; } = null!;
+
+    [Before(Test)]
+    public async Task SetUp()
+    {
+        Generator = new TestFileGenerator(Configuration);
+
+        await Task.CompletedTask;
+    }
+
     [Test]
     [Arguments(null)]
     [Arguments("")]

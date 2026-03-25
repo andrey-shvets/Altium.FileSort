@@ -1,7 +1,8 @@
 ﻿using Practice.FileSort.Abstractions;
 using Practice.FileSort.Benchmarks;
 using Practice.FileSort.FileGenerator;
-using Practice.FileSort.FileGenerator.Generators;
+using Practice.FileSort.FileGenerator.Generators.FileWriters;
+using Practice.FileSort.FileGenerator.Generators.LineGenerators;
 using BenchmarkDotNet.Attributes;
 
 namespace Practice.FileGenerator.Benchmarks.Benchmarks;
@@ -34,7 +35,7 @@ public class LineGeneratorBenchmarks : BenchmarkBase
         };
 
         var lineGenerator = LineGeneratorStrategy.Strategy;
-        var fileWriter = new StreamFileWriter(lineGenerator);
+        var fileWriter = new BufferedFileWriter(lineGenerator);
 
         Generator = new TestFileGenerator()
         {

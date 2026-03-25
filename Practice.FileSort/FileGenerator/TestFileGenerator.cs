@@ -1,10 +1,11 @@
-﻿namespace Practice.FileSort.FileGenerator;
-
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Practice.FileSort.Abstractions;
-using Practice.FileSort.FileGenerator.Generators;
+using Practice.FileSort.FileGenerator.Generators.FileWriters;
+using Practice.FileSort.FileGenerator.Generators.LineGenerators;
 using Practice.FileSort.Logging;
 using Microsoft.Extensions.Logging;
+
+namespace Practice.FileSort.FileGenerator;
 
 public class TestFileGenerator
 {
@@ -50,7 +51,7 @@ public class TestFileGenerator
         if (elapsed.TotalMinutes >= 1)
             return elapsed.ToString(@"mm\:ss");
 
-        return elapsed.ToString(@"ss\.fff");
+        return elapsed.ToString(@"ss\.fff") + " s";
     }
 
     private void ValidateInput(string outputPath, FileSize targetFileSize)
