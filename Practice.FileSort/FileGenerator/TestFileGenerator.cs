@@ -8,9 +8,9 @@ using Microsoft.Extensions.Logging;
 
 public class TestFileGenerator
 {
-    private TestFileGenerationConfiguration Configuration { get; }
-    private IFileWriter FileWriter { get; }
-    private ILogger<TestFileGenerator> Logger { get; }
+    public TestFileGenerationConfiguration Configuration { private get; init; }
+    public IFileWriter FileWriter { private get; init; }
+    public ILogger<TestFileGenerator> Logger { private get; init; }
 
     public TestFileGenerator() : this(new TestFileGenerationConfiguration())
     {
@@ -19,7 +19,7 @@ public class TestFileGenerator
     public TestFileGenerator(TestFileGenerationConfiguration configuration, IFileWriter? fileWriter = null, ILogger<TestFileGenerator>? logger = null)
     {
         Configuration = configuration;
-        FileWriter = fileWriter ?? new StreamFileWriter(new RandomLineGenerator());
+        FileWriter = fileWriter ?? new StreamFileWriter(new CachedWordsLineGenerator());
         Logger = logger ?? LoggerCreator.CreateNone<TestFileGenerator>();
     }
 

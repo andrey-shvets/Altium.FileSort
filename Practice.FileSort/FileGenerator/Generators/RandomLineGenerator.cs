@@ -8,14 +8,14 @@ public class RandomLineGenerator : ILineGenerator
 
     public string GenerateLine()
     {
-        var number = Random.Next(1, int.MaxValue);
+        var number = Random.Next(1, 10000);
         var text = GenerateRandomString();
         return $"{number}. {text}";
     }
 
     private string GenerateRandomString()
     {
-        var length = Random.Next(1, 129);
+        var length = Random.Next(1, 65);
         var stringBuilder = new StringBuilder(length);
 
         for (var i = 0; i < length; i++)
