@@ -1,12 +1,12 @@
 ﻿using Practice.FileSort.Abstractions;
-using Practice.FileSort.FileGenerator;
+using static Practice.FileSort.Tests.Tools.TestTools;
 
 namespace Practice.FileSort.Tests.FileGenerator
 {
-    public class TestFileGeneratorBase
+    public abstract class TestFileGeneratorBase
     {
-        protected static string TestFolder { get; } = Path.Combine(SharedTestData.BaseTestFolder, "FileGeneratorTests");
-        protected TestFileGenerationConfiguration Configuration { get; private set; } = new() { MaxAllowedFileSize = 1.Mb() };
+        protected static string TestBaseFolder { get; } = Path.Combine(SharedTestData.BaseTestFolder, "FileGeneratorTests");
+        protected LargeSortConfiguration Configuration { get; private set; } = new() { MaxAllowedFileSize = 1.Mb() };
 
         /// <summary>
         /// Generates a unique file path for a test file based on the current test context.
@@ -15,9 +15,9 @@ namespace Practice.FileSort.Tests.FileGenerator
         /// uniqueness.</remarks>
         public string GenerateTestFilePath()
         {
-            var fileName = $"{TestContext.Current!.Metadata.TestName}_{Guid.NewGuid()}.txt";
+            var fileName = $"{TestContext.Current!.Metadata.TestName}_{GenerateUniqueString()}.txt";
 
-            return Path.Combine(TestFolder, fileName);
+            return Path.Combine(TestBaseFolder, fileName);
         }
     }
 }

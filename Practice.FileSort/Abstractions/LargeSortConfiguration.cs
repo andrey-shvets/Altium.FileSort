@@ -1,8 +1,6 @@
-﻿using Practice.FileSort.Abstractions;
+﻿namespace Practice.FileSort.Abstractions;
 
-namespace Practice.FileSort.FileGenerator;
-
-public record TestFileGenerationConfiguration
+public record LargeSortConfiguration
 {
     private const double MaxAllowedDiskConsumptionPercentHardLimit = 75;
 

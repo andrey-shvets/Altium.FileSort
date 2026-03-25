@@ -29,7 +29,7 @@ public class LineGeneratorBenchmarks : BenchmarkBase
     [IterationSetup]
     public void IterationSetup()
     {
-        var configuration = new TestFileGenerationConfiguration()
+        var configuration = new LargeSortConfiguration()
         {
             MaxAllowedFileSize = FileSize.FromMegabytes(FileSizeMb + 1)
         };

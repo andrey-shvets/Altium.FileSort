@@ -1,5 +1,6 @@
 ﻿using Practice.FileSort.Abstractions;
 using Practice.FileSort.FileGenerator;
+using static Practice.FileSort.Tests.Tools.TestTools;
 
 namespace Practice.FileSort.Tests.FileGenerator;
 
@@ -65,7 +66,7 @@ public class TestFileGeneratorValidationTests : TestFileGeneratorBase
     {
         var outputPath = GenerateTestFilePath();
 
-        var configuration = new TestFileGenerationConfiguration
+        var configuration = new LargeSortConfiguration
         {
             MaxAllowedDiskConsumptionPercent = 0.01
         };
@@ -100,7 +101,7 @@ public class TestFileGeneratorValidationTests : TestFileGeneratorBase
     [Skip("Ignore the test that creates read-only file.")]
     public async Task Generate_ReadOnlyFile_ThrowsUnauthorizedAccessException()
     {
-        var outputPath = Path.Combine(SharedTestData.BaseTestFolder, $"readonly_{Guid.NewGuid()}.txt");
+        var outputPath = Path.Combine(SharedTestData.BaseTestFolder, $"readonly_{GenerateUniqueString()}.txt");
 
         File.WriteAllText(outputPath, "test");
 
@@ -126,7 +127,7 @@ public class TestFileGeneratorValidationTests : TestFileGeneratorBase
     [Skip("Ignore the test that creates read-only folder.")]
     public async Task Generate_ReadOnlyDirectory_ThrowsUnauthorizedAccessException()
     {
-        var readOnlyDir = Path.Combine(SharedTestData.BaseTestFolder, $"readonly_{Guid.NewGuid()}");
+        var readOnlyDir = Path.Combine(SharedTestData.BaseTestFolder, $"readonly_{GenerateUniqueString()}");
         Directory.CreateDirectory(readOnlyDir);
 
         var directoryInfo = new DirectoryInfo(readOnlyDir);

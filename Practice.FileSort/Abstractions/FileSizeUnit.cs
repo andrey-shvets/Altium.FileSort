@@ -1,4 +1,4 @@
-﻿namespace Practice.FileSort;
+﻿namespace Practice.FileSort.Abstractions;
 
 public enum FileSizeUnit
 {

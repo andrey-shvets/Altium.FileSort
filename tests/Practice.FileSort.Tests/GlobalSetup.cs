@@ -14,7 +14,7 @@ public class GlobalHooks
 
         CleanUpOldTestFolders(baseTempFolder);
 
-        var testSessionFolder = Path.Combine(baseTempFolder, $"FileSortTests_{Guid.NewGuid()}");
+        var testSessionFolder = Path.Combine(baseTempFolder, $"FileSortTests_{DateTime.UtcNow:yyyyMMdd_HHmmss}");
         Directory.CreateDirectory(testSessionFolder);
 
         BaseTestFolder = testSessionFolder;
