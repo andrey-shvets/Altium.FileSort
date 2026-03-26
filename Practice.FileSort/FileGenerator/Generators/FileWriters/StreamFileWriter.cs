@@ -16,7 +16,7 @@ public class StreamFileWriter : IFileWriter
         LineGenerator = lineGenerator;
     }
 
-    public void WriteFile(string outputPath, FileSize targetFileSize)
+    public void CreateFile(string outputPath, FileSize targetFileSize)
     {
         var targetSizeBytes = (long)targetFileSize.Bytes;
         var currentSizeBytes = 0L;

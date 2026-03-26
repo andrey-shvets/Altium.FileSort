@@ -8,7 +8,7 @@ namespace Practice.FileSort.FileGenerator.Generators.FileWriters;
 public class BufferedFileWriter : IFileWriter
 {
     private const int BufferSize = 1024 * 1024;
-    private const int MaxLineSize = 8192;
+    private const int MaxLineSize = ILineGenerator.MaxStringLength * 2;
     private static readonly byte[] NewLineBytes = Encoding.UTF8.GetBytes(Environment.NewLine);
 
     private ILineGenerator LineGenerator { get; }
@@ -18,7 +18,7 @@ public class BufferedFileWriter : IFileWriter
         LineGenerator = lineGenerator;
     }
 
-    public void WriteFile(string outputPath, FileSize targetFileSize)
+    public void CreateFile(string outputPath, FileSize targetFileSize)
     {
         var targetSizeBytes = (long)targetFileSize.Bytes;
         var currentSizeBytes = 0L;

@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using static Practice.FileSort.FileGenerator.Generators.LineGenerators.ILineGenerator;
 
 namespace Practice.FileSort.FileGenerator.Generators.LineGenerators;
 
@@ -18,7 +19,7 @@ public class SpanLineGenerator : ILineGenerator
     {
         var number = Random.Next(1, 10000);
         var numberLength = GetDigitCount(number);
-        var textLength = Random.Next(1, 65);
+        var textLength = Random.Next(1, MaxStringLength + 1);
         var totalLength = numberLength + 2 + textLength;
 
         Span<char> charBuffer = stackalloc char[totalLength];

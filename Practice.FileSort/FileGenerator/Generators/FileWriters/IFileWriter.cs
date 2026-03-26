@@ -4,6 +4,6 @@ namespace Practice.FileSort.FileGenerator.Generators.FileWriters
 {
     public interface IFileWriter
     {
-        void WriteFile(string outputPath, FileSize targetFileSize);
+        void CreateFile(string outputPath, FileSize targetFileSize);
     }
 }

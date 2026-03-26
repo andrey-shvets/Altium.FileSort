@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using static Practice.FileSort.FileGenerator.Generators.LineGenerators.ILineGenerator;
 
 namespace Practice.FileSort.FileGenerator.Generators.LineGenerators;
 
@@ -21,7 +22,7 @@ public class RandomLineGenerator : ILineGenerator
 
     private string GenerateRandomString()
     {
-        var length = Random.Next(1, 65);
+        var length = Random.Next(1, MaxStringLength + 1);
         var stringBuilder = new StringBuilder(length);
 
         for (var i = 0; i < length; i++)

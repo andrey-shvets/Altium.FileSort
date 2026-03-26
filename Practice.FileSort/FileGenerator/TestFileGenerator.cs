@@ -38,7 +38,7 @@ public class TestFileGenerator
 
         var startTimestamp = Stopwatch.GetTimestamp();
 
-        FileWriter.WriteFile(outputPath, targetFileSize);
+        FileWriter.CreateFile(outputPath, targetFileSize);
 
         var generationTime = Stopwatch.GetElapsedTime(startTimestamp);
         Logger.LogInformation("File generation completed in {ElapsedTime}. File: {FilePath}, Size: {FileSize}",

@@ -4,6 +4,27 @@ namespace Practice.FileSort.Tools;
 
 public static class ValidationTools
 {
+    public static void ValidateInputFilePath(string inputFilePath)
+    {
+        ValidateFilePathFormat(inputFilePath);
+        ValidateInputFileReadable(inputFilePath);
+    }
+
+    private static void ValidateInputFileReadable(string inputFilePath)
+    {
+        if (!File.Exists(inputFilePath))
+            throw new FileNotFoundException($"Input file not found: '{inputFilePath}'", inputFilePath);
+
+        try
+        {
+            using var stream = File.OpenRead(inputFilePath);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            throw new UnauthorizedAccessException($"No read permission for input file: '{inputFilePath}'");
+        }
+    }
+
     public static void ValidateOutputPath(string outputPath)
     {
         ValidateFilePathFormat(outputPath);
@@ -61,12 +82,15 @@ public static class ValidationTools
 
     public static void ValidateFileSize(FileSize targetFileSize, FileSize maxAllowedFileSize)
     {
+        if (targetFileSize.Bytes < 0)
+            throw new ArgumentOutOfRangeException(nameof(targetFileSize), "File size can not be negative.");
+
         if (targetFileSize.Bytes < 1)
-            throw new ArgumentOutOfRangeException("Size must be at least 1 byte", nameof(targetFileSize));
+            throw new InvalidOperationException("Size must be at least 1 byte");
 
         if (targetFileSize > maxAllowedFileSize)
             throw new ArgumentOutOfRangeException(
-                $"File size ({targetFileSize}) exceeds the configured maximum ({maxAllowedFileSize}). ");
+                $"File size ({targetFileSize}) exceeds the configured maximum ({maxAllowedFileSize}).");
     }
 
     public static void ValidateAvailableDiskSpace(string inputFilePath, string outputFilePath, double allowedDiskConsumptionPercent)

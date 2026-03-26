@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using System.Text.RegularExpressions;
 using Bogus;
+using static Practice.FileSort.FileGenerator.Generators.LineGenerators.ILineGenerator;
 
 namespace Practice.FileSort.FileGenerator.Generators.LineGenerators;
 
@@ -45,7 +46,7 @@ public class CachedWordsLineGenerator : ILineGenerator
     public int GenerateLine(Span<byte> buffer)
     {
         var number = Random.Next(1, 10000);
-        var targetTextLength = Random.Next(1, 65);
+        var targetTextLength = Random.Next(1, MaxStringLength + 1);
 
         var position = WriteNumber(buffer, number);
         buffer[position++] = (byte)'.';

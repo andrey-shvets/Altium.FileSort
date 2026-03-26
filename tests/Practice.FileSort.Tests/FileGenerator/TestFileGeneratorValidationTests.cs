@@ -27,10 +27,10 @@ public class TestFileGeneratorValidationTests : TestFileGeneratorBase
     }
 
     [Test]
-    [Arguments(0)]
     [Arguments(-1)]
     [Arguments(-10.5)]
-    public async Task Generate_NonPositiveTargetFileSize_ThrowsArgumentOutOfRangeException(double targetSizeMb)
+    [Arguments(long.MinValue)]
+    public async Task Generate_NegativeTargetFileSize_ThrowsArgumentOutOfRangeException(double targetSizeMb)
     {
         var outputPath = GenerateTestFilePath();
 
@@ -39,16 +39,17 @@ public class TestFileGeneratorValidationTests : TestFileGeneratorBase
     }
 
     [Test]
+    [Arguments(0, FileSizeUnit.Bytes)]
     [Arguments(0.999, FileSizeUnit.Bytes)]
     [Arguments(0.999 / 1024, FileSizeUnit.KB)]
     [Arguments(0.999 / (1024 * 1024), FileSizeUnit.MB)]
     [Arguments(0.999 / (1024 * 1024 * 1024), FileSizeUnit.GB)]
-    public async Task Generate_TargetSizeSmallerThanOneByte_ThrowsArgumentOutOfRangeException(double value, FileSizeUnit unit)
+    public async Task Generate_TargetSizeSmallerThanOneByte_ThrowsInvalidOperationException(double value, FileSizeUnit unit)
     {
         var outputPath = GenerateTestFilePath();
 
         await Assert.That(() => Generator.Generate(outputPath, new FileSize(value, unit)))
-            .Throws<ArgumentOutOfRangeException>();
+            .Throws<InvalidOperationException>();
     }
 
     [Test]

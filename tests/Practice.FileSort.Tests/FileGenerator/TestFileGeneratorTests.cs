@@ -14,9 +14,10 @@ public class TestFileGeneratorTests : TestFileGeneratorBase
     public async Task Generate_CreatesFileWithCorrectSizeAndDataFormat(IFileWriter fileWriter)
     {
         var logger = LoggerCreator.CreateConsole<TestFileGenerator>();
-        var generator = new TestFileGenerator(Configuration, fileWriter, logger);
         var outputPath = GenerateTestFilePath();
+
         var targetSize = FileSize.FromMegabytes(0.5);
+        var generator = new TestFileGenerator(Configuration, fileWriter, logger);
 
         generator.Generate(outputPath, targetSize);
 
