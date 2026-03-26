@@ -1,5 +1,4 @@
 ﻿using Practice.FileSort.Abstractions;
-using Practice.FileSort.Benchmarks;
 using Practice.FileSort.FileGenerator;
 using Practice.FileSort.FileGenerator.Generators.FileWriters;
 using Practice.FileSort.FileGenerator.Generators.LineGenerators;
@@ -36,13 +35,8 @@ public class FileWriterBenchmarks : BenchmarkBase
 
         var fileWriter = FileWriterStrategy.Strategy;
 
-        Generator = new TestFileGenerator()
-        {
-            Configuration = configuration,
-            FileWriter = fileWriter
-        };
-
-        OutputPath = CreateOutputPath();
+        Generator = new TestFileGenerator(configuration, fileWriter);
+        OutputPath = GenerateOutputPath();
     }
 
     [IterationCleanup]

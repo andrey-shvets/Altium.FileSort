@@ -1,5 +1,4 @@
 ﻿using Practice.FileSort.Abstractions;
-using Practice.FileSort.Benchmarks;
 using Practice.FileSort.FileGenerator;
 using BenchmarkDotNet.Attributes;
 
@@ -18,7 +17,7 @@ public class TestFileGeneratorBenchmarks : BenchmarkBase
     public void IterationSetup()
     {
         Generator = new TestFileGenerator();
-        OutputPath = CreateOutputPath();
+        OutputPath = GenerateOutputPath();
     }
 
     [IterationCleanup]

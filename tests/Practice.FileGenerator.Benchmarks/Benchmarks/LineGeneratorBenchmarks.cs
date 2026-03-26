@@ -1,5 +1,4 @@
 ﻿using Practice.FileSort.Abstractions;
-using Practice.FileSort.Benchmarks;
 using Practice.FileSort.FileGenerator;
 using Practice.FileSort.FileGenerator.Generators.FileWriters;
 using Practice.FileSort.FileGenerator.Generators.LineGenerators;
@@ -43,7 +42,7 @@ public class LineGeneratorBenchmarks : BenchmarkBase
             FileWriter = fileWriter
         };
 
-        OutputPath = CreateOutputPath();
+        OutputPath = GenerateOutputPath();
     }
 
     [IterationCleanup]

@@ -22,7 +22,7 @@ public abstract class FileSorterBase
     /// <summary>
     /// Generates a unique file path for a test file based on the current test context.
     /// </summary>
-    /// <remarks>The generated file name includes the current test name if <para name="prefix"/> is not provided.</remarks>
+    /// <remarks>The generated file name includes the current test name if <paramref name="prefix"/> is not provided.</remarks>
     public string GenerateTestFilePath(string? prefix = null, string? suffix = null)
     {
         prefix ??= TestContext.Current!.Metadata.TestName;

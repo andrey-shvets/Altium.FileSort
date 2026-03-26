@@ -6,6 +6,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Practice.FileGenerator.Benchmarks/Practice.FileGenerator.Benchmarks.csproj" Id="1455e708-522c-401c-a386-ad8a7366f014" />
+    <Project Path="tests/Practice.FileSort.Benchmarks/Practice.FileSort.Benchmarks.csproj" Id="61996785-42e0-4192-9dd0-d8adcfb367e7" />
     <Project Path="tests/Practice.FileSort.Tests/Practice.FileSort.Tests.csproj" />
   </Folder>
   <Project Path="Practice.FileSort.Console/Practice.FileSort.Console.csproj" />

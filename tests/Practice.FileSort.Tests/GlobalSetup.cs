@@ -7,6 +7,8 @@ namespace Practice.FileSort.Tests;
 
 public class GlobalHooks
 {
+    private const string FolderPrefix = "FileSortTests_";
+
     [Before(TestSession)]
     public static void SetUp()
     {
@@ -14,7 +16,7 @@ public class GlobalHooks
 
         CleanUpOldTestFolders(baseTempFolder);
 
-        var testSessionFolder = Path.Combine(baseTempFolder, $"FileSortTests_{DateTime.UtcNow:yyyyMMdd_HHmmss}");
+        var testSessionFolder = Path.Combine(baseTempFolder, $"{FolderPrefix}{DateTime.UtcNow:yyyyMMdd_HHmmss}");
         Directory.CreateDirectory(testSessionFolder);
 
         BaseTestFolder = testSessionFolder;
@@ -29,7 +31,7 @@ public class GlobalHooks
 
     private static void CleanUpOldTestFolders(string baseFolder)
     {
-        var oldTestFolders = Directory.GetDirectories(baseFolder, "FileSortTests_*");
+        var oldTestFolders = Directory.GetDirectories(baseFolder, $"{FolderPrefix}*");
 
         foreach (var folder in oldTestFolders)
         {

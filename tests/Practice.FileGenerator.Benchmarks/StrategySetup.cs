@@ -1,4 +1,4 @@
-﻿namespace Practice.FileGenerator.Benchmarks.Benchmarks;
+﻿namespace Practice.FileGenerator.Benchmarks;
 
 public record StrategySetup<T>(string Name, T Strategy)
 {

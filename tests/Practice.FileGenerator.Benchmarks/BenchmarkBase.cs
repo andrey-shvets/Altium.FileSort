@@ -1,10 +1,10 @@
 ﻿using BenchmarkDotNet.Attributes;
 
-namespace Practice.FileSort.Benchmarks;
+namespace Practice.FileGenerator.Benchmarks;
 
 public abstract class BenchmarkBase
 {
-    protected string RootFolder { get; private set; } = null!;
+    protected string BaseFolder { get; private set; } = null!;
 
     private const string FolderPrefix = "Benchmarks_";
 
@@ -15,20 +15,20 @@ public abstract class BenchmarkBase
 
         CleanUpOldFolders(tempDirectory);
 
-        RootFolder = Path.Combine(tempDirectory, $"{FolderPrefix}{Guid.NewGuid()}");
-        Directory.CreateDirectory(RootFolder);
+        BaseFolder = Path.Combine(tempDirectory, $"{FolderPrefix}{DateTime.UtcNow:yyyyMMdd_HHmmss}");
+        Directory.CreateDirectory(BaseFolder);
     }
 
     [GlobalCleanup]
     public void GlobalCleanup()
     {
-        if (Directory.Exists(RootFolder))
-            Directory.Delete(RootFolder, true);
+        if (Directory.Exists(BaseFolder))
+            Directory.Delete(BaseFolder, true);
     }
 
-    protected string CreateOutputPath()
+    protected string GenerateOutputPath()
     {
-        return Path.Combine(RootFolder, $"benchmarkFile_{Guid.NewGuid()}.txt");
+        return Path.Combine(BaseFolder, $"benchmarkFile_{DateTime.UtcNow:yyyyMMdd_HHmmss}.txt");
     }
 
     private static void CleanUpOldFolders(string baseFolder)
