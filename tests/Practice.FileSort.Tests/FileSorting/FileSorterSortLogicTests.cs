@@ -29,7 +29,7 @@ public class FileSorterSortLogicTests : FileSorterBase
 
         await Sorter.SortFile(inputPath, outputPath);
 
-        await AssertFileLineCountMatches(inputPath, outputPath);
+        await AssertOutputContainsAllInputLines(inputPath, outputPath);
         await AssertFileLinesAreSorted(outputPath);
     }
 
@@ -48,7 +48,7 @@ public class FileSorterSortLogicTests : FileSorterBase
 
         await Sorter.SortFile(inputPath, outputPath);
 
-        await AssertFileLineCountMatches(inputPath, outputPath);
+        await AssertOutputContainsAllInputLines(inputPath, outputPath);
         await AssertFileLinesAreSorted(outputPath);
     }
 
@@ -67,7 +67,7 @@ public class FileSorterSortLogicTests : FileSorterBase
 
         await Sorter.SortFile(inputPath, outputPath);
 
-        await AssertFileLineCountMatches(inputPath, outputPath);
+        await AssertOutputContainsAllInputLines(inputPath, outputPath);
         await AssertFileLinesAreSorted(outputPath);
     }
 
@@ -85,7 +85,7 @@ public class FileSorterSortLogicTests : FileSorterBase
 
         await Sorter.SortFile(inputPath, outputPath);
 
-        await AssertFileLineCountMatches(inputPath, outputPath);
+        await AssertOutputContainsAllInputLines(inputPath, outputPath);
         await AssertFileLinesAreSorted(outputPath);
     }
 
@@ -103,7 +103,7 @@ public class FileSorterSortLogicTests : FileSorterBase
 
         await Sorter.SortFile(inputPath, outputPath);
 
-        await AssertFileLineCountMatches(inputPath, outputPath);
+        await AssertOutputContainsAllInputLines(inputPath, outputPath);
         await AssertFileLinesAreSorted(outputPath);
     }
 
@@ -121,7 +121,7 @@ public class FileSorterSortLogicTests : FileSorterBase
 
         await Sorter.SortFile(inputPath, outputPath);
 
-        await AssertFileLineCountMatches(inputPath, outputPath);
+        await AssertOutputContainsAllInputLines(inputPath, outputPath);
         await AssertFileLinesAreSorted(outputPath);
     }
 
@@ -139,7 +139,7 @@ public class FileSorterSortLogicTests : FileSorterBase
 
         await Sorter.SortFile(inputPath, outputPath);
 
-        await AssertFileLineCountMatches(inputPath, outputPath);
+        await AssertOutputContainsAllInputLines(inputPath, outputPath);
         await AssertFileLinesAreSorted(outputPath);
     }
 
@@ -158,7 +158,7 @@ public class FileSorterSortLogicTests : FileSorterBase
 
         await Sorter.SortFile(inputPath, outputPath);
 
-        await AssertFileLineCountMatches(inputPath, outputPath);
+        await AssertOutputContainsAllInputLines(inputPath, outputPath);
         await AssertFileLinesAreSorted(outputPath);
     }
 
@@ -176,7 +176,7 @@ public class FileSorterSortLogicTests : FileSorterBase
 
         await Sorter.SortFile(inputPath, outputPath);
 
-        await AssertFileLineCountMatches(inputPath, outputPath);
+        await AssertOutputContainsAllInputLines(inputPath, outputPath);
         await AssertFileLinesAreSorted(outputPath);
     }
 
@@ -192,7 +192,7 @@ public class FileSorterSortLogicTests : FileSorterBase
 
         await Sorter.SortFile(inputPath, outputPath);
 
-        await AssertFileLineCountMatches(inputPath, outputPath);
+        await AssertOutputContainsAllInputLines(inputPath, outputPath);
         await AssertFileLinesAreSorted(outputPath);
     }
 }

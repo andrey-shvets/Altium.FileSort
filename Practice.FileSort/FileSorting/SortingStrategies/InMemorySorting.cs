@@ -1,4 +1,6 @@
-﻿using System.Text;
+﻿using System.Buffers;
+using System.Text;
+using Practice.FileSort.Abstractions;
 using Practice.FileSort.FileSorting.SortingStrategies.Comparers;
 using static Practice.FileSort.FileSorting.SortingStrategies.ISorting;
 
@@ -9,69 +11,55 @@ public class InMemorySorting : ISorting
     public async Task Sort(string inputFilePath, string outputFilePath)
     {
         var lines = await ReadAndParseAllLines(inputFilePath);
-        SortLinesInPlace(lines);
+        Array.Sort(lines, ParsedLineComparer.Instance);
         await WriteAllLines(outputFilePath, lines);
     }
 
-    private async Task<(long Number, string StringPart)[]> ReadAndParseAllLines(string inputFilePath)
+    private async Task<ParsedLine[]> ReadAndParseAllLines(string inputFilePath)
     {
-        var linesList = new List<(long, string)>();
+        var linesList = new List<ParsedLine>();
 
         using var reader = new StreamReader(inputFilePath, Encoding.UTF8, true, BufferSize);
-        long lineNumber = 0;
 
         while (await reader.ReadLineAsync() is { } currentLine)
         {
-            lineNumber++;
-
             if (string.IsNullOrWhiteSpace(currentLine))
                 continue;
 
-            var record = ParseLine(currentLine, lineNumber);
+            var lineSequence = new ReadOnlySequence<byte>(Encoding.UTF8.GetBytes(currentLine));
+            var record = ParseLine(lineSequence);
+
             linesList.Add(record);
         }
 
         return linesList.ToArray();
     }
 
-    private (long Number, string StringPart) ParseLine(string line, long lineNumber)
+    private static ParsedLine ParseLine(ReadOnlySequence<byte> lineSequence)
     {
-        var dotIndex = line.IndexOf('.');
+        var length = (int)lineSequence.Length;
+        var rentedBytes = ArrayPool<byte>.Shared.Rent(length);
 
-        if (dotIndex == -1)
-            throw new FormatException($"Line {lineNumber}: No dot delimiter found. Expected format 'Number. String'. Got: '{line}'");
-
-        var numberPart = line.AsSpan(0, dotIndex);
-
-        if (!long.TryParse(numberPart, out var number))
-            throw new FormatException($"Line {lineNumber}: '{numberPart}' is not a valid non-negative long integer. Got: '{line}'");
-
-        if (number < 0)
-            throw new FormatException($"Line {lineNumber}: Number must be non-negative. Got: {number}");
-
-        if (dotIndex + 1 >= line.Length || line[dotIndex + 1] != ' ')
-            throw new FormatException($"Line {lineNumber}: Expected space after dot. Got: '{line}'");
-
-        var stringPart = line.Substring(dotIndex + 2);
-
-        return (number, stringPart);
+        try
+        {
+            lineSequence.CopyTo(rentedBytes);
+            var raw = Encoding.UTF8.GetString(rentedBytes, 0, length);
+            var dotIndex = raw.IndexOf('.');
+            var number = long.Parse(raw.AsSpan(0, dotIndex));
+            return new ParsedLine(number, raw, dotIndex + 2);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(rentedBytes);
+        }
     }
 
-    private void SortLinesInPlace((long Number, string StringPart)[] lines)
-    {
-        Array.Sort(lines, new SortableLineComparer());
-    }
-
-    private async Task WriteAllLines(string outputFilePath, (long Number, string StringPart)[] sortedLines)
+    private async Task WriteAllLines(string outputFilePath, ParsedLine[] sortedLines)
     {
         using var writer = new StreamWriter(outputFilePath, false, Encoding.UTF8, BufferSize);
 
-        foreach (var (number, stringPart) in sortedLines)
-        {
-            writer.Write(number);
-            writer.Write(". ");
-            writer.WriteLine(stringPart);
-        }
+        foreach (var parsedLine in sortedLines)
+            writer.WriteLine(parsedLine.Raw);
 
         await writer.FlushAsync();
     }

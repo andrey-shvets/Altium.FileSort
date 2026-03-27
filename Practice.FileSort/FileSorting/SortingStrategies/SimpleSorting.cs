@@ -1,4 +1,7 @@
-﻿namespace Practice.FileSort.FileSorting.SortingStrategies;
+﻿using Practice.FileSort.Abstractions;
+using Practice.FileSort.FileSorting.SortingStrategies.Comparers;
+
+namespace Practice.FileSort.FileSorting.SortingStrategies;
 
 public class SimpleSorting : ISorting
 {
@@ -9,9 +12,9 @@ public class SimpleSorting : ISorting
         await WriteAllLines(outputFilePath, sortedLines);
     }
 
-    private async Task<List<SortableLineRecord>> ReadAndParseAllLines(string inputFilePath)
+    private async Task<List<ParsedLine>> ReadAndParseAllLines(string inputFilePath)
     {
-        var lines = new List<SortableLineRecord>();
+        var lines = new List<ParsedLine>();
 
         using var reader = new StreamReader(inputFilePath);
         string? currentLine;
@@ -24,49 +27,34 @@ public class SimpleSorting : ISorting
             if (string.IsNullOrWhiteSpace(currentLine))
                 continue;
 
-            var record = ParseLine(currentLine, lineNumber);
-            lines.Add(record);
+            var parseLine = ParseLine(currentLine);
+            lines.Add(parseLine);
         }
 
         return lines;
     }
 
-    private SortableLineRecord ParseLine(string line, long lineNumber)
+    private ParsedLine ParseLine(string line)
     {
         var dotIndex = line.IndexOf('.');
-
-        if (dotIndex == -1)
-            throw new FormatException($"Line {lineNumber}: No dot delimiter found. Expected format 'Number. String'. Got: '{line}'");
-
         var numberPart = line.Substring(0, dotIndex);
+        var number = long.Parse(numberPart);
 
-        if (!long.TryParse(numberPart, out var number))
-            throw new FormatException($"Line {lineNumber}: '{numberPart}' is not a valid non-negative long integer. Got: '{line}'");
-
-        if (number < 0)
-            throw new FormatException($"Line {lineNumber}: Number must be non-negative. Got: {number}");
-
-        if (dotIndex + 1 >= line.Length || line[dotIndex + 1] != ' ')
-            throw new FormatException($"Line {lineNumber}: Expected space after dot. Got: '{line}'");
-
-        var stringPart = line.Substring(dotIndex + 2);
-
-        return new SortableLineRecord(number, stringPart, line);
+        return new ParsedLine(number, line, dotIndex + 2);
     }
 
-    private List<SortableLineRecord> SortLines(List<SortableLineRecord> lines)
+    private List<ParsedLine> SortLines(List<ParsedLine> lines)
     {
         return lines
-            .OrderBy(r => r.StringPart, StringComparer.Ordinal)
-            .ThenBy(r => r.Number)
+            .OrderBy(r => r, ParsedLineComparer.Instance)
             .ToList();
     }
 
-    private async Task WriteAllLines(string outputFilePath, List<SortableLineRecord> sortedLines)
+    private async Task WriteAllLines(string outputFilePath, List<ParsedLine> sortedLines)
     {
         using var writer = new StreamWriter(outputFilePath);
 
-        foreach (var record in sortedLines)
-            await writer.WriteLineAsync(record.OriginalLine);
+        foreach (var parsedLine in sortedLines)
+            await writer.WriteLineAsync(parsedLine.Raw);
     }
 }

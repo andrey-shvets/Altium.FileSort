@@ -1,5 +1,4 @@
 ﻿using Practice.FileSort.Abstractions;
-using Practice.FileSort.FileSorting;
 using static Practice.FileSort.Tests.SharedTestData;
 
 namespace Practice.FileSort.Tests.Tools;
@@ -39,15 +38,6 @@ public static class CustomAssertions
         }
     }
 
-    public static async Task AssertFileLineCountMatches(string filePath, int expectedCount)
-    {
-        var actualCount = await CountFileLinesAsync(filePath);
-
-        await Assert.That(actualCount)
-            .IsEqualTo(expectedCount)
-            .Because($"Output file should contain {expectedCount} lines");
-    }
-
     public static async Task AssertFileLineCountMatches(string inputFilePath, string outputFilePath)
     {
         var expectedCount = await CountFileLinesAsync(inputFilePath);
@@ -70,28 +60,6 @@ public static class CustomAssertions
         return count;
     }
 
-    public static async Task AssertFileSizeConsistent(string inputFilePath, string outputFilePath)
-    {
-        var inputInfo = new FileInfo(inputFilePath);
-        var outputInfo = new FileInfo(outputFilePath);
-
-        var inputSize = inputInfo.Length;
-        var outputSize = outputInfo.Length;
-
-        const long MinDiscrepancyThreshold = 64 * 1024;
-        var percentageThreshold = inputSize * 0.01;
-        var discrepancyThreshold = Math.Max(MinDiscrepancyThreshold, (long)percentageThreshold);
-
-        var sizeDifference = Math.Abs(inputSize - outputSize);
-
-        if (sizeDifference <= discrepancyThreshold)
-            return;
-
-        await Assert.That(sizeDifference)
-            .IsLessThanOrEqualTo(discrepancyThreshold)
-            .Because($"Input file ({inputSize} bytes) and output file ({outputSize} bytes) sizes differ by more than threshold ({discrepancyThreshold} bytes)");
-    }
-
     public static async Task AssertFileLinesAreSorted(string filePath)
     {
         using var reader = new StreamReader(filePath);
@@ -111,7 +79,7 @@ public static class CustomAssertions
             lineNumber++;
 
             var currentRecord = ParseLine(currentLineText);
-            var comparison = CompareSortableLines(previousRecord, currentRecord);
+            var comparison = CompareLines(previousRecord, currentRecord);
 
             await Assert.That(comparison)
                 .IsLessThanOrEqualTo(0)
@@ -122,30 +90,46 @@ public static class CustomAssertions
         }
     }
 
-    private static SortableLineRecord ParseLine(string line)
+    private static ParsedLine ParseLine(string line)
     {
         var dotIndex = line.IndexOf('.');
-
-        if (dotIndex == -1)
-            throw new FormatException($"Invalid line format: '{line}'");
-
         var numberPart = line.Substring(0, dotIndex);
+        var number = long.Parse(numberPart);
 
-        if (!long.TryParse(numberPart, out var number))
-            throw new FormatException($"Invalid number in line: '{line}'");
-
-        var stringPart = line.Substring(dotIndex + 2);
-
-        return new SortableLineRecord(number, stringPart, line);
+        return new ParsedLine(number, line, dotIndex + 2);
     }
 
-    private static int CompareSortableLines(SortableLineRecord previousLine, SortableLineRecord currentLine)
+    private static int CompareLines(ParsedLine previousLine, ParsedLine currentLine)
     {
-        var stringComparison = StringComparer.Ordinal.Compare(previousLine.StringPart, currentLine.StringPart);
+        var stringComparison = StringComparer.Ordinal.Compare(previousLine.StringPart.ToString(), currentLine.StringPart.ToString());
 
         if (stringComparison != 0)
             return stringComparison;
 
         return previousLine.Number.CompareTo(currentLine.Number);
+    }
+
+    public static async Task AssertOutputContainsAllInputLines(string inputFilePath, string outputFilePath)
+    {
+        var inputLines = await ReadAllLinesAsync(inputFilePath);
+        var outputLines = await ReadAllLinesAsync(outputFilePath);
+
+        await Assert.That(outputLines)
+            .IsEquivalentTo(inputLines);
+    }
+
+    private static async Task<List<string>> ReadAllLinesAsync(string filePath)
+    {
+        var lines = new List<string>();
+
+        using var reader = new StreamReader(filePath);
+
+        while (await reader.ReadLineAsync() is { } line)
+        {
+            if (!string.IsNullOrWhiteSpace(line))
+                lines.Add(line);
+        }
+
+        return lines;
     }
 }

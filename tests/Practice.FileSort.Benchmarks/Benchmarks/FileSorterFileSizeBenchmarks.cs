@@ -45,7 +45,7 @@ public class FileSorterFileSizeBenchmarks : BenchmarkBase
     }
 
     [Benchmark]
-    public async Task GenerateFile()
+    public async Task SortFile()
     {
         await Sorter.SortFile(InputPath, OutputPath);
     }

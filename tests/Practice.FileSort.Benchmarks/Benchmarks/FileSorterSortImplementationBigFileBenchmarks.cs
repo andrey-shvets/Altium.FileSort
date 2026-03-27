@@ -17,12 +17,15 @@ public class FileSorterSortImplementationBigFileBenchmarks : BenchmarkBase
     [ParamsSource(nameof(SortingStrategies))]
     public StrategySetup<ISorting> SortingImplementation { get; set; } = null!;
 
-    public int FileSizeMb { get; set; } = 500;
+    public int FileSizeMb { get; set; } = 1024;
 
     public IEnumerable<StrategySetup<ISorting>> SortingStrategies()
     {
-        yield return new StrategySetup<ISorting>(new ExternalMergeSortrting());
+        //yield return new StrategySetup<ISorting>(new InMemorySorting());
+        yield return new StrategySetup<ISorting>(new InMemoryParallelSorting());
+        //yield return new StrategySetup<ISorting>(new ExternalMergeSorting());
         yield return new StrategySetup<ISorting>(new StreamingExternalMergeSorting());
+        yield return new StrategySetup<ISorting>(new HighPerformanceExternalMergeSorting());
     }
 
     [IterationSetup]
@@ -56,7 +59,7 @@ public class FileSorterSortImplementationBigFileBenchmarks : BenchmarkBase
     }
 
     [Benchmark]
-    public async Task GenerateFile()
+    public async Task SortFile()
     {
         await Sorter.SortFile(InputPath, OutputPath);
     }

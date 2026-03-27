@@ -7,6 +7,7 @@ using static Practice.FileSort.Tests.Tools.CustomAssertions;
 
 namespace Practice.FileSort.Tests.FileSorting;
 
+[NotInParallel]
 public class FileSorterTests : FileSorterBase
 {
     [Test]
@@ -20,7 +21,34 @@ public class FileSorterTests : FileSorterBase
 
         var configuration = Configuration with
         {
-            MaxAllowedFileSize = 1.Mb()
+            MaxAllowedFileSize = 2.Mb()
+        };
+
+        var generator = new TestFileGenerator(configuration, logger: LoggerCreator.CreateConsole<TestFileGenerator>());
+
+        generator.Generate(inputPath, targetSize);
+
+        var logger = LoggerCreator.CreateConsole<FileSorter>();
+
+        var sorter = new FileSorter(configuration, sortingStrategy, logger);
+        await sorter.SortFile(inputPath, outputPath);
+
+        await AssertOutputContainsAllInputLines(inputPath, outputPath);
+        await AssertFileLinesAreSorted(outputPath);
+    }
+
+    [Test]
+    [MethodDataSource(nameof(SortingDataSource))]
+    public async Task SortFile_SortsBigInputFile_ByStringFirstThenByNumberAscending(ISorting sortingStrategy)
+    {
+        var inputPath = GenerateTestInputPath();
+        var outputPath = GenerateTestOutputPath();
+
+        var targetSize = 128.Mb();
+
+        var configuration = Configuration with
+        {
+            MaxAllowedFileSize = 256.Gb()
         };
 
         var generator = new TestFileGenerator(configuration, logger: LoggerCreator.CreateConsole<TestFileGenerator>());
@@ -40,8 +68,9 @@ public class FileSorterTests : FileSorterBase
     {
         yield return new SimpleSorting();
         yield return new InMemorySorting();
-        yield return new ParallelInMemorySorting();
-        yield return new ExternalMergeSortrting();
+        yield return new InMemoryParallelSorting();
+        yield return new ExternalMergeSorting();
         yield return new StreamingExternalMergeSorting();
+        yield return new HighPerformanceExternalMergeSorting();
     }
 }

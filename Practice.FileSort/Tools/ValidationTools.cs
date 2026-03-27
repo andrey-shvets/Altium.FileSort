@@ -128,4 +128,25 @@ public static class ValidationTools
                 $"({availableGb:F2} GB). Operation aborted to prevent disk exhaustion.");
         }
     }
+
+    public static (bool IsValid, string? Error) ValidateLineFormat(string line, long lineNumber)
+    {
+        var dotIndex = line.IndexOf('.');
+
+        if (dotIndex == -1)
+            return (false, $"Line {lineNumber}: No dot delimiter found. Expected format 'Number. String'. Got: '{line}'");
+
+        var numberPart = line.AsSpan(0, dotIndex);
+
+        if (!long.TryParse(numberPart, out var number))
+            return (false, $"Line {lineNumber}: '{numberPart}' is not a valid non-negative long integer. Got: '{line}'");
+
+        if (number < 0)
+            return (false, $"Line {lineNumber}: Number must be non-negative. Got: {number}");
+
+        if (dotIndex + 1 >= line.Length || line[dotIndex + 1] != ' ')
+            return (false, $"Line {lineNumber}: Expected space after dot. Got: '{line}'");
+
+        return (true, null);
+    }
 }

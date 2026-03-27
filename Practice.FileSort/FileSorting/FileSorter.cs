@@ -17,7 +17,7 @@ public class FileSorter
     public FileSorter(LargeSortConfiguration configuration, ISorting? sortingStrategy = null, ILogger<FileSorter>? logger = null)
     {
         Configuration = configuration;
-        SortingStrategy = sortingStrategy ?? new InMemorySorting();
+        SortingStrategy = sortingStrategy ?? new InMemoryParallelSorting();
         Logger = logger ?? LoggerCreator.CreateNone<FileSorter>();
     }
 

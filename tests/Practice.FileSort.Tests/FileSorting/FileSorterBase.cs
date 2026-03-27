@@ -1,6 +1,7 @@
 ﻿using Practice.FileSort.Abstractions;
 using Practice.FileSort.FileGenerator;
 using static Practice.FileSort.Tests.Tools.TestTools;
+using static Practice.FileSort.Tools.FileSortUtilities;
 
 namespace Practice.FileSort.Tests.FileSorting;
 
@@ -13,6 +14,8 @@ public abstract class FileSorterBase
     [Before(TestSession)]
     public static async Task TestSessionSetUp()
     {
+        TryDeleteDirectory(TestBaseFolder);
+
         if (!Directory.Exists(TestBaseFolder))
             Directory.CreateDirectory(TestBaseFolder);
 

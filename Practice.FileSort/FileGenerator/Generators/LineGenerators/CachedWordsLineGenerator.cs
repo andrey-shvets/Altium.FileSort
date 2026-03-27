@@ -7,8 +7,8 @@ namespace Practice.FileSort.FileGenerator.Generators.LineGenerators;
 
 public class CachedWordsLineGenerator : ILineGenerator
 {
-    private const int PrecomputedWordsCount = 5000;
-    private static readonly Regex WordSplitRegex = new(@"\s+", RegexOptions.Compiled);
+    private const int PrecomputedWordsCount = 1500;
+    private static readonly Regex CleanWordSplitRegex = new(@"(?<!\p{L})\d+(?!\p{L})|\s+|(?<!\p{L})-|-(?!\p{L})|[^\p{L}\d\-\s]+", RegexOptions.Compiled);
     private static readonly byte[][] PrecomputedWordBytes;
     private static readonly byte[] NewLineBytes = Encoding.UTF8.GetBytes(Environment.NewLine);
     private Random Random { get; } = new();
@@ -22,7 +22,7 @@ public class CachedWordsLineGenerator : ILineGenerator
         while (wordSet.Count < PrecomputedWordsCount)
         {
             var sentence = faker.Random.Words(100);
-            var words = WordSplitRegex.Split(sentence);
+            var words = CleanWordSplitRegex.Split(sentence);
 
             foreach (var word in words)
                 wordSet.Add(word);
@@ -32,6 +32,8 @@ public class CachedWordsLineGenerator : ILineGenerator
 
             previousSize = wordSet.Count;
         }
+
+        wordSet.Remove("");
 
         PrecomputedWordBytes = wordSet.Select(Encoding.UTF8.GetBytes).ToArray();
     }
