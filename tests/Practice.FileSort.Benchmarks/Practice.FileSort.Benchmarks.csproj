@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Practice.FileSort\Practice.FileSort.csproj" />
+    <ProjectReference Include="..\Practice.FileGenerator.Benchmarks\Practice.FileGenerator.Benchmarks.csproj" />
   </ItemGroup>
 	
 </Project>

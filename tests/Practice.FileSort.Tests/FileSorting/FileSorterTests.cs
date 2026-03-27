@@ -23,7 +23,7 @@ public class FileSorterTests : FileSorterBase
             MaxAllowedFileSize = 1.Mb()
         };
 
-        var generator = new TestFileGenerator(configuration);
+        var generator = new TestFileGenerator(configuration, logger: LoggerCreator.CreateConsole<TestFileGenerator>());
 
         generator.Generate(inputPath, targetSize);
 
@@ -39,5 +39,9 @@ public class FileSorterTests : FileSorterBase
     public static IEnumerable<ISorting> SortingDataSource()
     {
         yield return new SimpleSorting();
+        yield return new InMemorySorting();
+        yield return new ParallelInMemorySorting();
+        yield return new ExternalMergeSortrting();
+        yield return new StreamingExternalMergeSorting();
     }
 }
