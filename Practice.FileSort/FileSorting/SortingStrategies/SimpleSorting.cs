@@ -3,58 +3,44 @@ using Practice.FileSort.FileSorting.SortingStrategies.Comparers;
 
 namespace Practice.FileSort.FileSorting.SortingStrategies;
 
+/// <summary>
+/// Baseline in-memory sort.
+/// </summary>
+/// <remarks>
+/// Loads all lines into memory, sorts using deferred LINQ ordering, then writes the result.
+/// </remarks>
 public class SimpleSorting : ISorting
 {
     public async Task Sort(string inputFilePath, string outputFilePath)
     {
         var lines = await ReadAndParseAllLines(inputFilePath);
-        var sortedLines = SortLines(lines);
+        var sortedLines = lines.OrderBy(line => line, ParsedLineComparer.Instance);
+
         await WriteAllLines(outputFilePath, sortedLines);
     }
 
-    private async Task<List<ParsedLine>> ReadAndParseAllLines(string inputFilePath)
+    private static async Task<List<ParsedLine>> ReadAndParseAllLines(string inputFilePath)
     {
         var lines = new List<ParsedLine>();
 
         using var reader = new StreamReader(inputFilePath);
-        string? currentLine;
-        var lineNumber = 0;
 
-        while ((currentLine = await reader.ReadLineAsync()) != null)
+        while (await reader.ReadLineAsync() is { } currentLine)
         {
-            lineNumber++;
-
             if (string.IsNullOrWhiteSpace(currentLine))
                 continue;
 
-            var parseLine = ParseLine(currentLine);
-            lines.Add(parseLine);
+            lines.Add(ParsedLine.Parse(currentLine));
         }
 
         return lines;
     }
 
-    private ParsedLine ParseLine(string line)
-    {
-        var dotIndex = line.IndexOf('.');
-        var numberPart = line.Substring(0, dotIndex);
-        var number = long.Parse(numberPart);
-
-        return new ParsedLine(number, line, dotIndex + 2);
-    }
-
-    private List<ParsedLine> SortLines(List<ParsedLine> lines)
-    {
-        return lines
-            .OrderBy(r => r, ParsedLineComparer.Instance)
-            .ToList();
-    }
-
-    private async Task WriteAllLines(string outputFilePath, List<ParsedLine> sortedLines)
+    private static async Task WriteAllLines(string outputFilePath, IEnumerable<ParsedLine> sortedLines)
     {
         using var writer = new StreamWriter(outputFilePath);
 
-        foreach (var parsedLine in sortedLines)
-            await writer.WriteLineAsync(parsedLine.Raw);
+        foreach (var line in sortedLines)
+            await writer.WriteLineAsync(line.Raw);
     }
 }

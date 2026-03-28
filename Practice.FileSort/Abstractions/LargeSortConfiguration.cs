@@ -4,6 +4,8 @@ public record LargeSortConfiguration
 {
     private const double MaxAllowedDiskConsumptionPercentHardLimit = 75;
 
+    public static FileSize DefaultChunkSize { get; } = 100.Mb();
+
     public double MaxAllowedDiskConsumptionPercent
     {
         get;
@@ -15,5 +17,7 @@ public record LargeSortConfiguration
         }
     } = 25;
 
-    public FileSize MaxAllowedFileSize { get; init; } = 500.Mb();
+    public FileSize MaxAllowedFileSize { get; init; } = 1024.Mb();
+
+    public FileSize ChunkSize { get; init; } = DefaultChunkSize;
 }

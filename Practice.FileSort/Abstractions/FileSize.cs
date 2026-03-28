@@ -2,7 +2,7 @@
 
 public record FileSize : IComparable<FileSize>
 {
-    private decimal ValueInBytes { get; }
+    public decimal ValueInBytes { get; }
     public double Value { get; }
     public FileSizeUnit Unit { get; }
 

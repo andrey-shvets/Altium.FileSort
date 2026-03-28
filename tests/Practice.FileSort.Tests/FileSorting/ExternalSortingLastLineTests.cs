@@ -1,4 +1,5 @@
-﻿using Practice.FileSort.FileSorting.SortingStrategies;
+﻿using Practice.FileSort.Abstractions;
+using Practice.FileSort.FileSorting.SortingStrategies;
 
 namespace Practice.FileSort.Tests.FileSorting;
 
@@ -37,6 +38,15 @@ public class ExternalSortingLastLineTests : FileSorterBase
         var output = await SortText(sorting, firstLines + lastLine);
 
         await Assert.That(output).IsEqualTo($"{lastLine}\n{firstLines}");
+    }
+
+    [Test]
+    [MethodDataSource(nameof(ExternalStrategiesWithOneLinePerChunk))]
+    public async Task Sort_LastLineWithoutNewlineInOwnChunk_WritesAllLinesSorted(ISorting sorting)
+    {
+        var output = await SortText(sorting, "3. c\n1. a\n2. b");
+
+        await Assert.That(output).IsEqualTo("1. a\n2. b\n3. c\n");
     }
 
     [Test]
@@ -80,8 +90,15 @@ public class ExternalSortingLastLineTests : FileSorterBase
     public static IEnumerable<Func<ISorting>> ExternalStrategies()
     {
         yield return () => new ExternalMergeSorting();
-        yield return () => new StreamingExternalMergeSorting();
-        yield return () => new HighPerformanceExternalMergeSorting();
+        yield return () => new ConcurrentExternalMergeSorting();
+    }
+
+    public static IEnumerable<Func<ISorting>> ExternalStrategiesWithOneLinePerChunk()
+    {
+        var chunkSize = new FileSize(1, FileSizeUnit.Bytes);
+
+        yield return () => new ExternalMergeSorting(chunkSize);
+        yield return () => new ConcurrentExternalMergeSorting(chunkSize);
     }
 
     private async Task<string> SortText(ISorting sorting, string input)
@@ -92,9 +109,6 @@ public class ExternalSortingLastLineTests : FileSorterBase
         await File.WriteAllTextAsync(inputPath, input);
         await sorting.Sort(inputPath, outputPath);
 
-        var output = await File.ReadAllTextAsync(outputPath);
-
-        // StreamingExternalMergeSorting writes the line ending of the operating system.
-        return output.Replace("\r\n", "\n");
+        return await File.ReadAllTextAsync(outputPath);
     }
 }

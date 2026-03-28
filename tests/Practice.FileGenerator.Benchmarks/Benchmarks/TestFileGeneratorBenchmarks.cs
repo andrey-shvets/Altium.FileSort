@@ -10,13 +10,18 @@ public class TestFileGeneratorBenchmarks : BenchmarkBase
     private TestFileGenerator Generator { get; set; } = null!;
     private string OutputPath { get; set; } = null!;
 
-    [Params(10, 50, 100)]
+    [Params(10, 50, 100, 1024)]
     public int FileSizeMb { get; set; }
 
     [IterationSetup]
     public void IterationSetup()
     {
-        Generator = new TestFileGenerator();
+        var configuration = new LargeSortConfiguration()
+        {
+            MaxAllowedFileSize = 11.Gb()
+        };
+
+        Generator = new TestFileGenerator(configuration);
         OutputPath = GenerateOutputPath();
     }
 
@@ -28,7 +33,7 @@ public class TestFileGeneratorBenchmarks : BenchmarkBase
     }
 
     [Benchmark]
-    public void Generate_File()
+    public void GenerateFile()
     {
         var fileSize = FileSize.FromMegabytes(FileSizeMb);
         Generator.Generate(OutputPath, fileSize);

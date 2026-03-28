@@ -69,7 +69,7 @@ public static class CustomAssertions
         if (previousLine == null)
             return;
 
-        var previousRecord = ParseLine(previousLine);
+        var previousRecord = ParsedLine.Parse(previousLine);
         var lineNumber = 1;
 
         string? currentLineText;
@@ -78,7 +78,7 @@ public static class CustomAssertions
         {
             lineNumber++;
 
-            var currentRecord = ParseLine(currentLineText);
+            var currentRecord = ParsedLine.Parse(currentLineText);
             var comparison = CompareLines(previousRecord, currentRecord);
 
             await Assert.That(comparison)
@@ -88,15 +88,6 @@ public static class CustomAssertions
             previousRecord = currentRecord;
             previousLine = currentLineText;
         }
-    }
-
-    private static ParsedLine ParseLine(string line)
-    {
-        var dotIndex = line.IndexOf('.');
-        var numberPart = line.Substring(0, dotIndex);
-        var number = long.Parse(numberPart);
-
-        return new ParsedLine(number, line, dotIndex + 2);
     }
 
     private static int CompareLines(ParsedLine previousLine, ParsedLine currentLine)

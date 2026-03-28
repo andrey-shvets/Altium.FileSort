@@ -17,7 +17,7 @@ public class FileSorterSortImplementationBenchmarks : BenchmarkBase
     [ParamsSource(nameof(SortingStrategies))]
     public StrategySetup<ISorting> SortingImplementation { get; set; } = null!;
 
-    public int FileSizeMb { get; set; } = 128;
+    public int FileSizeMb { get; set; } = 100;
 
     public IEnumerable<StrategySetup<ISorting>> SortingStrategies()
     {
@@ -25,8 +25,7 @@ public class FileSorterSortImplementationBenchmarks : BenchmarkBase
         yield return new StrategySetup<ISorting>(new InMemorySorting());
         yield return new StrategySetup<ISorting>(new InMemoryParallelSorting());
         yield return new StrategySetup<ISorting>(new ExternalMergeSorting());
-        yield return new StrategySetup<ISorting>(new StreamingExternalMergeSorting());
-        yield return new StrategySetup<ISorting>(new HighPerformanceExternalMergeSorting());
+        yield return new StrategySetup<ISorting>(new ConcurrentExternalMergeSorting());
     }
 
     [IterationSetup]
@@ -34,7 +33,7 @@ public class FileSorterSortImplementationBenchmarks : BenchmarkBase
     {
         var configuration = new LargeSortConfiguration()
         {
-            MaxAllowedFileSize = FileSize.FromMegabytes(FileSizeMb + 1)
+            MaxAllowedFileSize = 10.Gb()
         };
 
         var sortingStrategy = SortingImplementation.Strategy;

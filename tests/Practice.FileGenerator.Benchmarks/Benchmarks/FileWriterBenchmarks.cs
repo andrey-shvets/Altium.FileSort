@@ -47,7 +47,7 @@ public class FileWriterBenchmarks : BenchmarkBase
     }
 
     [Benchmark]
-    public void GenerateLine()
+    public void GenerateFile()
     {
         var fileSize = FileSize.FromMegabytes(FileSizeMb);
         Generator.Generate(OutputPath, fileSize);

@@ -10,6 +10,8 @@ namespace Practice.FileSort.Tests.FileSorting;
 [NotInParallel]
 public class FileSorterTests : FileSorterBase
 {
+    private static int ChunkSizeMb { get; } = 10;
+
     [Test]
     [MethodDataSource(nameof(SortingDataSource))]
     public async Task SortFile_SortsInputFile_ByStringFirstThenByNumberAscending(ISorting sortingStrategy)
@@ -44,11 +46,11 @@ public class FileSorterTests : FileSorterBase
         var inputPath = GenerateTestInputPath();
         var outputPath = GenerateTestOutputPath();
 
-        var targetSize = 128.Mb();
+        var targetSize = (2.5 * ChunkSizeMb).Mb();
 
         var configuration = Configuration with
         {
-            MaxAllowedFileSize = 256.Gb()
+            MaxAllowedFileSize = (5 * ChunkSizeMb).Gb()
         };
 
         var generator = new TestFileGenerator(configuration, logger: LoggerCreator.CreateConsole<TestFileGenerator>());
@@ -69,8 +71,7 @@ public class FileSorterTests : FileSorterBase
         yield return new SimpleSorting();
         yield return new InMemorySorting();
         yield return new InMemoryParallelSorting();
-        yield return new ExternalMergeSorting();
-        yield return new StreamingExternalMergeSorting();
-        yield return new HighPerformanceExternalMergeSorting();
+        yield return new ExternalMergeSorting(ChunkSizeMb.Mb());
+        yield return new ConcurrentExternalMergeSorting(ChunkSizeMb.Mb());
     }
 }

@@ -21,11 +21,9 @@ public class FileSorterSortImplementationBigFileBenchmarks : BenchmarkBase
 
     public IEnumerable<StrategySetup<ISorting>> SortingStrategies()
     {
-        //yield return new StrategySetup<ISorting>(new InMemorySorting());
         yield return new StrategySetup<ISorting>(new InMemoryParallelSorting());
-        //yield return new StrategySetup<ISorting>(new ExternalMergeSorting());
-        yield return new StrategySetup<ISorting>(new StreamingExternalMergeSorting());
-        yield return new StrategySetup<ISorting>(new HighPerformanceExternalMergeSorting());
+        yield return new StrategySetup<ISorting>(new ExternalMergeSorting());
+        yield return new StrategySetup<ISorting>(new ConcurrentExternalMergeSorting());
     }
 
     [IterationSetup]

@@ -10,11 +10,18 @@ internal class Program
     private static LargeSortConfiguration Configuration { get; }
         = new LargeSortConfiguration
         {
-            MaxAllowedFileSize = 10.Gb()
+            MaxAllowedFileSize = 11.Gb()
         };
 
     private static async Task Main(string[] args)
     {
+        args = new[]
+        {
+            "sort",
+            "C:/TempSort/input.txt",
+            "C:/TempSort/output.txt"
+        };
+
         if (args.Length < 2)
         {
             UsageManualMessageFileGeneration();

@@ -1,138 +1,107 @@
-﻿using System.Buffers;
-using System.Text;
-using Practice.FileSort.Abstractions;
+﻿using Practice.FileSort.Abstractions;
 using Practice.FileSort.FileSorting.SortingStrategies.Comparers;
-using static Practice.FileSort.FileSorting.SortingStrategies.ISorting;
+using static Practice.FileSort.Tools.BinaryUtilities;
 
 namespace Practice.FileSort.FileSorting.SortingStrategies;
 
+/// <summary>
+/// Multi-threaded in-memory sort that exploits all available CPU cores.
+/// </summary>
+/// <remarks>
+/// Loads the entire file into memory, divides it into partitions sorted in parallel,
+/// then merges the partitions into a single sorted output.
+/// </remarks>
 public class InMemoryParallelSorting : ISorting
 {
+    private const int SequentialSortThreshold = 10000;
+
     public async Task Sort(string inputFilePath, string outputFilePath)
     {
-        var lines = await ReadAndParseAllLines(inputFilePath);
+        var lines = await ReadAllLines(inputFilePath);
         ParallelSortLinesInPlace(lines);
         await WriteAllLines(outputFilePath, lines);
     }
 
-    private async Task<ParsedLine[]> ReadAndParseAllLines(string inputFilePath)
-    {
-        var linesList = new List<ParsedLine>();
-
-        using var reader = new StreamReader(inputFilePath, Encoding.UTF8, true, BufferSize);
-
-        while (await reader.ReadLineAsync() is { } currentLine)
-        {
-            if (string.IsNullOrWhiteSpace(currentLine))
-                continue;
-
-            var lineSequence = new ReadOnlySequence<byte>(Encoding.UTF8.GetBytes(currentLine));
-            var record = ParseLine(lineSequence);
-            linesList.Add(record);
-        }
-
-        return linesList.ToArray();
-    }
-
-    private static ParsedLine ParseLine(ReadOnlySequence<byte> lineSequence)
-    {
-        var length = (int)lineSequence.Length;
-        var rentedBytes = ArrayPool<byte>.Shared.Rent(length);
-
-        try
-        {
-            lineSequence.CopyTo(rentedBytes);
-            var raw = Encoding.UTF8.GetString(rentedBytes, 0, length);
-            var dotIndex = raw.IndexOf('.');
-            var number = long.Parse(raw.AsSpan(0, dotIndex));
-            return new ParsedLine(number, raw, dotIndex + 2);
-        }
-        finally
-        {
-            ArrayPool<byte>.Shared.Return(rentedBytes);
-        }
-    }
-
-    private void ParallelSortLinesInPlace(ParsedLine[] lines)
+    private static void ParallelSortLinesInPlace(ParsedLine[] lines)
     {
         if (lines.Length == 0)
             return;
 
-        if (lines.Length < 10000)
+        if (lines.Length < SequentialSortThreshold)
         {
             Array.Sort(lines, ParsedLineComparer.Instance);
             return;
         }
 
-        var partitionCount = Environment.ProcessorCount;
-        var partitionSize = (lines.Length + partitionCount - 1) / partitionCount;
+        var partitionSize = (lines.Length + Environment.ProcessorCount - 1) / Environment.ProcessorCount;
 
-        Parallel.For(0, partitionCount, partitionIndex =>
+        SortPartitionsInParallel(lines, partitionSize);
+        MergeSortedPartitions(lines, partitionSize);
+    }
+
+    private static void SortPartitionsInParallel(ParsedLine[] lines, int partitionSize)
+    {
+        Parallel.For(0, Environment.ProcessorCount, partitionIndex =>
         {
-            var start = partitionIndex * partitionSize;
-            var end = Math.Min(start + partitionSize, lines.Length);
+            var partitionStart = partitionIndex * partitionSize;
+            var partitionEnd = Math.Min(partitionStart + partitionSize, lines.Length);
 
-            if (start < end)
-                Array.Sort(lines, start, end - start, ParsedLineComparer.Instance);
+            if (partitionStart < partitionEnd)
+                Array.Sort(lines, partitionStart, partitionEnd - partitionStart, ParsedLineComparer.Instance);
         });
-
-        MergePartitions(lines, partitionSize);
     }
 
-    private void MergePartitions(ParsedLine[] lines, int partitionSize)
+    private static void MergeSortedPartitions(ParsedLine[] lines, int partitionSize)
     {
-        var tempArray = new ParsedLine[lines.Length];
+        var buffer = new ParsedLine[lines.Length];
 
-        for (var mergeSize = partitionSize; mergeSize < lines.Length; mergeSize *= 2)
+        for (var windowSize = partitionSize; windowSize < lines.Length; windowSize *= 2)
         {
-            for (var start = 0; start < lines.Length; start += mergeSize * 2)
-            {
-                var mid = Math.Min(start + mergeSize, lines.Length);
-                var end = Math.Min(start + mergeSize * 2, lines.Length);
-
-                if (mid < end)
-                    Merge(lines, start, mid, end, tempArray);
-            }
-
-            Array.Copy(tempArray, lines, lines.Length);
+            MergeAdjacentWindows(lines, buffer, windowSize);
+            Array.Copy(buffer, lines, lines.Length);
         }
     }
 
-    private void Merge(
-        ParsedLine[] source,
-        int start,
-        int mid,
-        int end,
-        ParsedLine[] temp)
+    private static void MergeAdjacentWindows(ParsedLine[] source, ParsedLine[] destination, int windowSize)
     {
-        var left = start;
-        var right = mid;
-        var tempIndex = start;
-
-        while (left < mid && right < end)
+        for (var windowStart = 0; windowStart < source.Length; windowStart += windowSize * 2)
         {
-            if (ParsedLineComparer.Instance.Compare(source[left], source[right]) <= 0)
-                temp[tempIndex++] = source[left++];
+            var leftEnd = Math.Min(windowStart + windowSize, source.Length);
+            var rightEnd = Math.Min(windowStart + windowSize * 2, source.Length);
+
+            var hasTwoWindows = leftEnd < rightEnd;
+
+            if (hasTwoWindows)
+                MergeTwoSortedWindows(source, destination, windowStart, leftEnd, rightEnd);
             else
-                temp[tempIndex++] = source[right++];
+                Array.Copy(source, windowStart, destination, windowStart, rightEnd - windowStart);
         }
-
-        while (left < mid)
-            temp[tempIndex++] = source[left++];
-
-        while (right < end)
-            temp[tempIndex++] = source[right++];
-
-        Array.Copy(temp, start, source, start, end - start);
     }
 
-    private async Task WriteAllLines(string outputFilePath, ParsedLine[] sortedLines)
+    private static void MergeTwoSortedWindows(
+        ParsedLine[] source,
+        ParsedLine[] destination,
+        int leftStart,
+        int rightStart,
+        int rightEnd)
     {
-        using var writer = new StreamWriter(outputFilePath, false, Encoding.UTF8, BufferSize);
+        var leftCursor = leftStart;
+        var rightCursor = rightStart;
+        var destinationCursor = leftStart;
 
-        foreach (var parsedLine in sortedLines)
-            writer.WriteLine(parsedLine.Raw);
+        while (leftCursor < rightStart && rightCursor < rightEnd)
+        {
+            var takeFromLeft = ParsedLineComparer.Instance.Compare(source[leftCursor], source[rightCursor]) <= 0;
 
-        await writer.FlushAsync();
+            destination[destinationCursor++] = takeFromLeft
+                ? source[leftCursor++]
+                : source[rightCursor++];
+        }
+
+        while (leftCursor < rightStart)
+            destination[destinationCursor++] = source[leftCursor++];
+
+        while (rightCursor < rightEnd)
+            destination[destinationCursor++] = source[rightCursor++];
     }
 }
