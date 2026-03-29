@@ -3,6 +3,7 @@
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
     <File Path="Directory.Build.Props" />
+    <File Path="README.md" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Practice.FileGenerator.Benchmarks/Practice.FileGenerator.Benchmarks.csproj" Id="1455e708-522c-401c-a386-ad8a7366f014" />
